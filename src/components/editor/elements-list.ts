@@ -5,6 +5,7 @@ import { getCss as headerCss } from '../../blocks/Header/css.ts'
 import { getCss as heroCss } from '../../blocks/Hero/css.ts'
 import { getCss as imageCss } from '../../blocks/Image/css.ts'
 import { getCss as linkCss } from '../../blocks/Link/css.ts'
+import { getCss as pageListCss } from '../../blocks/PageList/css.ts'
 import { getDefaultLinkSettings } from '../../blocks/shared/helpers.ts'
 import { getCss as splitBlockCss } from '../../blocks/SplitBlock/css.ts'
 import { getCss as textCss } from '../../blocks/Text/css.ts'
@@ -82,6 +83,15 @@ export const elementsList: ElementDefinition[] = [
       })),
     }),
     css: cardGridCss,
+  },
+  {
+    type: 'pageList',
+    name: 'Page List',
+    icon: 'list_alt',
+    editor: () => import('../../blocks/PageList/index.svelte'),
+    preview: '/src/blocks/PageList/Preview.astro',
+    defaults: () => ({ pageListParentId: '', pageListSort: 'order', pageListMaxItems: 0, pageListLayout: 'list' }),
+    css: pageListCss,
   },
   {
     type: 'video',

@@ -15,7 +15,7 @@ A visual, component-based page builder CMS for building responsive websites — 
 ## Features
 
 - **Visual Editor** — Add, edit, delete, and drag to reorder content blocks, with a live iframe preview.
-- **Content Blocks** — Hero, Card Grid, Call to Action, Video, Text, Header, Image, Link, Split Block, and FAQ, plus separate page-level settings.
+- **Content Blocks** — Hero, Card Grid, Page List, Call to Action, Video, Text, Header, Image, Link, Split Block, and FAQ, plus separate page-level settings.
 - **Project Management** — Create and edit projects with nested pages, project settings, and project color palettes.
 - **Customizable Menus** — Project-global navigation with links, manual dropdowns, and automatically generated sub-page items; edit and reorder items from the preview. Menu settings use labeled Material Symbols arrow and delete buttons for moving and removing items.
 - **Customizable Footers** — Project-global link, social, text, and custom HTML elements; add, edit, remove, and reorder them from the preview. Footer settings match the menu's item cards and accessible Material Symbols arrow and delete controls.
@@ -300,6 +300,10 @@ Every image field in Image, Split Block, Hero, Card Grid cards, and Video poster
 Choose **Hero** under **Add element** to add an introduction with a heading, multiline description, optional background image, and button. Select an image from the file picker or enter its URL; **Remove image** also removes its dark overlay. Background images are decorative, so important information belongs in the heading or description. Clear **Button text** to hide the button; its destination can be a URL or project page.
 
 Under **Style**, set alignment, minimum height, content width, heading size, image overlay percentage, project palette colors, border radius, padding, and margins. Size controls support px/rem/ch; heading sizes default to rem. Normal and Mobile overrides share the existing 768px breakpoint. Choose readable text colors for your background image. **Other settings** contains the heading level and button target. Hero content and styles persist in drafts and JSON backups.
+
+## Page List
+
+The **Page List** block automatically lists project pages as links. Choose a parent page (or **Top-level pages**), sort by page order or title, and set a maximum (0 lists all). Style as a **List** or **Cards** (1–6 columns, with mobile overrides, gap, corner radius, and card colors). It reads the project's pages in the preview, so new or renamed pages appear immediately.
 
 ## Card Grid, Call to Action, and Video
 

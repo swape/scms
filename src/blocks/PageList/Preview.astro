@@ -1,0 +1,27 @@
+---
+import type { BlockPreviewProps } from '../../types/types.ts'
+import { sanitizeHref } from '../shared/helpers.ts'
+import { getListedPages } from './pageListHelpers.ts'
+import './pageListStyles.css'
+
+interface Props extends BlockPreviewProps {}
+const { data, pages = [] } = Astro.props
+const listed = getListedPages(data, pages)
+const layout = data.pageListLayout === 'cards' ? 'cards' : 'list'
+---
+
+<section data-id={String(data.id)} class:list={['page-list', `page-list-${layout}`, `scms_${data.id}`, data.style?.wrapper]}>
+  {data.title && <h2 class="page-list-title">{data.title}</h2>}
+  {data.content && <p class="page-list-description">{data.content}</p>}
+  {listed.length > 0 ? (
+    <ul class="page-list-items">
+      {listed.map((page) => (
+        <li class="page-list-item">
+          <a href={sanitizeHref(`#page-${page.id}`)}>{page.title}</a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="page-list-empty">No pages to list.</p>
+  )}
+</section>

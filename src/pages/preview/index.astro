@@ -48,7 +48,7 @@ export const prerender = false
     {pageColorCss && <style is:global set:html={pageColorCss} />}
     <Menu menu={parsedSettings?.menu} pages={parsedSettings?.pages ?? []} />
     <main>
-      <ElementSelector data={parsedData} isEditor={Astro.request.method === 'POST'} />
+      <ElementSelector data={parsedData} isEditor={Astro.request.method === 'POST'} pages={parsedSettings?.pages ?? []} />
     </main>
     <Footer footer={parsedSettings?.footer} />
     <!-- debug info and preview functionality -->

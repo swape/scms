@@ -1,0 +1,55 @@
+.page-list {
+  box-sizing: border-box;
+  padding: 48px 24px;
+  overflow-wrap: anywhere;
+}
+
+.page-list-title {
+  margin: 0 0 16px;
+  font-size: 2rem;
+  line-height: 1.2;
+  color: inherit;
+}
+
+.page-list-description {
+  margin: 0 0 24px;
+  white-space: pre-line;
+}
+
+.page-list-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-list-item a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.page-list-item a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.page-list-cards .page-list-item {
+  min-width: 0;
+  padding: 24px;
+  border-radius: 12px;
+  background-color: var(--bg_2, transparent);
+  color: var(--text_1, inherit);
+}
+
+.page-list-cards .page-list-item a {
+  display: block;
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+
+.page-list-empty {
+  margin: 0;
+  opacity: 0.7;
+}

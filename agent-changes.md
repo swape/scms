@@ -1,3 +1,9 @@
+## 2026-11-29
+
+- Files: `src/blocks/PageList/*`, `src/components/editor/elements-list.ts`, `src/pages/preview/{index.astro,ElementSelector.astro}`, `src/types/types.ts`, `src/utils/project-json.ts`, `tests/e2e/blocks.spec.ts`, `README.md`
+- Added the Page List block: lists child or top-level pages, sort, max items, list/cards layout with columns and mobile overrides. Previews now receive the project's pages.
+- Verified format, type checks and all 63 browser tests.
+
 ## 2026-11-28
 
 - Files: `src/blocks/shared/{helpers.ts,css.ts,LinkDestination.svelte,LinkTarget.svelte,ImageSource.svelte}`, Hero, CallToAction, Link, SplitBlock, Image, CardGrid, Footer and Menu blocks, `README.md`

@@ -130,6 +130,7 @@ export interface BlockStylesProps {
 
 export interface BlockPreviewProps {
   data: ContentType
+  pages?: PageType[]
   isEditor?: boolean
 }
 
@@ -279,6 +280,11 @@ export interface ContentType {
   faqCloseOthers?: boolean
   // card grid
   cardItems?: CardItem[]
+  // page list
+  pageListParentId?: string // empty lists top-level pages
+  pageListSort?: 'order' | 'title'
+  pageListMaxItems?: number // 0 lists every page
+  pageListLayout?: 'list' | 'cards'
   // video
   poster?: string
   videoControls?: boolean

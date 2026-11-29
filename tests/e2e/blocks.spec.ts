@@ -338,6 +338,27 @@ test('Card grid edits, reorders, links and responsive columns', async ({ editorP
   await expect(grid.getByRole('heading', { name: 'First service' })).toBeVisible()
 })
 
+test('Page list shows top-level pages, respects sort and limit, and switches to cards', async ({ editorPage: page }) => {
+  await page.getByRole('region', { name: 'Add element', exact: true }).getByRole('button', { name: 'Page List', exact: true }).click()
+  const list = preview(page).locator('.page-list')
+  const links = list.locator('.page-list-item a')
+  const pages = (await storedProject(page)).pages.filter((entry) => entry.parentId === null)
+  await expect(links).toHaveCount(pages.length)
+  await expect(links.first()).toHaveAttribute('href', `#page-${[...pages].sort((first, second) => first.order - second.order)[0].id}`)
+  await page.locator('#page-list-sort').selectOption('title')
+  await expect(links.first()).toHaveText([...pages].sort((first, second) => first.title.localeCompare(second.title))[0].title)
+  await page.locator('#page-list-max').fill('1')
+  await expect(links).toHaveCount(1)
+  await page.locator('#page-list-parent').selectOption(pages[0].id)
+  await expect(list.locator('.page-list-empty, .page-list-item')).toHaveCount(1)
+  await page.getByRole('tab', { name: 'Style', exact: true }).click()
+  await page.locator('#page-list-layout').selectOption('cards')
+  await expect(list).toHaveClass(/page-list-cards/)
+  await expect(page.locator('#page-list-columns')).toBeVisible()
+  const saved = await storedProject(page)
+  expect(parseProjectJson(JSON.stringify(saved)).pages[0].content.at(-1)).toMatchObject({ pageListSort: 'title', pageListMaxItems: 1, pageListLayout: 'cards' })
+})
+
 test('card image pickers target their own card after reordering', async ({ editorPage: page }) => {
   await page.getByRole('region', { name: 'Add element', exact: true }).getByRole('button', { name: 'Card Grid', exact: true }).click()
   const card = page.locator('.card-item-editor').filter({ has: page.locator('#card-title-card-2') })

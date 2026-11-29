@@ -9,9 +9,10 @@ const previews = import.meta.glob<{ default: AstroComponentFactory }>('/src/bloc
 interface Props {
   data: PageType | null
   isEditor?: boolean
+  pages?: PageType[]
 }
 
-const { data, isEditor = false }: Props = Astro.props
+const { data, isEditor = false, pages = [] }: Props = Astro.props
 
 const content: ContentType[] = data?.content || []
 const combinedCss = getCombinedCss(content || [])
@@ -24,7 +25,7 @@ const combinedCss = getCombinedCss(content || [])
     if (!Preview) {
       throw new Error(`Missing preview for block type "${item.type}": ${definition.preview}`)
     }
-    return <Preview data={item} {isEditor} />
+    return <Preview data={item} {isEditor} {pages} />
   }
 
   return <div class={`${item.style?.wrapper || ''} scms_${String(item.id)}`.trim()}>{item.type}</div>

@@ -10,6 +10,8 @@ const menuTypes = ['link', 'dropdown', 'auto']
 const menuLayouts = ['horizontal', 'vertical']
 const footerTypes = ['link', 'social', 'html', 'text']
 const socialPlatforms = ['facebook', 'twitter', 'instagram', 'linkedin', 'github', 'youtube']
+const pageListSorts = ['order', 'title']
+const pageListLayouts = ['list', 'cards']
 const userRoles = ['owner', 'editor', 'viewer']
 const contentStringFields = ['content', 'alt', 'src', 'imageType', 'caption', 'imageId']
 
@@ -196,6 +198,18 @@ function validateContent(value: unknown, path: string): void {
     }
     if (item.cardItems !== undefined) {
       validateCardItems(item.cardItems, `${itemPath}.cardItems`)
+    }
+    if (item.pageListParentId !== undefined) {
+      string(item.pageListParentId, `${itemPath}.pageListParentId`)
+    }
+    if (item.pageListSort !== undefined) {
+      enumeration(item.pageListSort, `${itemPath}.pageListSort`, pageListSorts)
+    }
+    if (item.pageListLayout !== undefined) {
+      enumeration(item.pageListLayout, `${itemPath}.pageListLayout`, pageListLayouts)
+    }
+    if (item.pageListMaxItems !== undefined) {
+      number(item.pageListMaxItems, `${itemPath}.pageListMaxItems`)
     }
     if (item.poster !== undefined) {
       string(item.poster, `${itemPath}.poster`)

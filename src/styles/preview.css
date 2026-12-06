@@ -17,8 +17,296 @@ body {
   }
 }
 
+.container {
+  max-width: 1024px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+}
+
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+.menu-inner {
+  position: relative;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: 10px 24px;
+  background-color: var(--menu-background, var(--bg_1, white));
+  backdrop-filter: var(--menu-backdrop-filter, none);
+  color: var(--menu-text, var(--text_1, inherit));
+}
+
+.menu-inner nav {
+  max-width: 1024px;
+  margin-inline: auto;
+}
+
+.menu-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.menu-list {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.menu-inner nav > .menu-list {
+  min-height: 36px;
+  align-items: stretch;
+}
+
+.menu-list > li {
+  position: relative;
+}
+
+.menu-list a,
+.menu-list summary {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-list summary {
+  display: block;
+  list-style: none;
+}
+
+.menu-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-list a[aria-current='page'],
+.menu-list details[open] > summary,
+.menu-list details:has(a[aria-current='page']) > summary,
+.menu-mobile-list a[aria-current='page'],
+.menu-mobile-list button[data-menu-active='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.menu-inner a[aria-current='page']:has(> .menu-logo) {
+  box-shadow: 0 2px currentColor;
+}
+
+.menu-list a:focus-visible,
+.menu-list summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.menu-logo {
+  display: block;
+  max-width: min(160px, 45vw);
+  max-height: 32px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.menu-style-centered nav > .menu-list {
+  justify-content: space-between;
+}
+
+.menu-style-centered {
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+}
+
+.menu-style-centered .menu-list a:hover,
+.menu-style-centered .menu-list summary:hover {
+  opacity: 0.7;
+}
+
+.menu-style-minimal {
+  --menu-bottom-border: 1px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.menu-style-minimal .menu-list a,
+.menu-style-minimal .menu-list summary {
+  border-radius: 6px;
+  transition: background-color 150ms ease;
+}
+
+.menu-style-minimal .menu-list a:hover,
+.menu-style-minimal .menu-list summary:hover {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.menu-list details > ul {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  display: grid;
+  min-width: 192px;
+  gap: 10px;
+  padding: 12px;
+  margin: 0;
+  background-color: var(--bg_1, white);
+  background-color: rgb(from var(--menu-background, var(--bg_1, white)) r g b / 1);
+  color: var(--menu-text, var(--text_1, inherit));
+  list-style: none;
+}
+
+.menu-inner > nav > .menu-list > li {
+  display: flex;
+  align-items: center;
+}
+
+.menu-inner > nav > .menu-list > li > details > ul {
+  box-sizing: border-box;
+  top: calc(100% + 10px + var(--menu-bottom-border, 0px));
+  left: 0;
+  width: max-content;
+  min-width: min(192px, var(--menu-submenu-available, 192px));
+  max-width: var(--menu-submenu-available, none);
+  overflow-wrap: anywhere;
+}
+
+.menu-list details > ul details > ul {
+  top: 0;
+  left: 100%;
+}
+
+.menu-mobile-bar {
+  display: none;
+}
+
+.menu-mobile-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  background-color: var(--menu-background, var(--bg_1, white));
+  backdrop-filter: var(--menu-backdrop-filter, none);
+  color: var(--menu-text, var(--text_1, inherit));
+}
+
+.menu-mobile-dialog::backdrop {
+  background: color-mix(in srgb, var(--menu-text, var(--text_1, black)) 35%, transparent);
+}
+
+.menu-mobile-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.menu-mobile-heading strong {
+  flex: 1;
+}
+
+.menu-mobile-heading button,
+.menu-mobile-list button,
+.menu-hamburger {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-mobile-heading button,
+.menu-hamburger {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.menu-mobile-close {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.menu-mobile-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+
+.menu-mobile-list a,
+.menu-mobile-list button {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.menu-mobile-dialog :is(a, button):focus-visible,
+.menu-hamburger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .menu-inner {
+    padding-inline: 16px;
+  }
+
+  .menu-inner > nav {
+    display: none;
+  }
+
+  .menu-mobile-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .menu-inner[data-hamburger-position='right'] .menu-mobile-bar {
+    flex-direction: row-reverse;
+  }
+
+  .menu-hamburger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+  }
+
+  .menu-hamburger span {
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+  }
+}
+
+
+/* only for preview editor and not for production */
 .preview-body {
-  color: var(--text_1);
 
   section[data-id],
   [data-items] {
@@ -63,22 +351,4 @@ body {
   *[data-type] {
     cursor: pointer;
   }
-}
-
-.container {
-  max-width: 1024px;
-  margin-inline: auto;
-  box-sizing: border-box;
-}
-
-.center {
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  align-items: center;
-}
-
-figure {
-  margin: 0;
-  padding: 0;
 }

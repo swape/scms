@@ -4,8 +4,6 @@ import { getElementDefinition } from '../../components/editor/elements-list.ts'
 import { MOBILE_STYLE_MAX_WIDTH } from '../../constants.ts'
 import type { ColorType, ContentType, PageType, ProjectType, StyleMode, StyleValues } from '../../types/types.ts'
 
-export { getColorValue } from '../../blocks/shared/css.ts'
-
 const inlineMarginSides = ['Start', 'End'] as const
 
 function getInlineMargin(value: string | number | undefined): string {
@@ -196,26 +194,24 @@ export function getPageColorCss(page: PageType | null): string {
 export function getMenuCss(menu: ProjectType['menu'] | undefined): string {
   const rules = new Map<string, Set<string>>()
   const mobileRules = new Map<string, Set<string>>()
-  const background = getColorValue(menu?.style?.backgroundColor)
+  const normalBackground = menu?.style?.backgroundColor
+  const background = normalBackground === 'transparent' ? 'color-mix(in srgb, var(--bg_1, white) 72%, transparent)' : getColorValue(normalBackground)
   const text = getColorValue(menu?.style?.textColor)
-  addRule(rules, '#menu', [background ? `--menu-background: ${background};` : '', text ? `--menu-text: ${text};` : ''])
+  addRule(rules, '#menu', [
+    background ? `--menu-background: ${background};` : '',
+    normalBackground === 'transparent' ? '--menu-backdrop-filter: blur(16px) saturate(150%);' : '',
+    text ? `--menu-text: ${text};` : '',
+  ])
   const mobileBackground = getStyleValue(menu?.mobileStyle, 'backgroundColor')
   const mobileText = getStyleValue(menu?.mobileStyle, 'textColor')
   addRule(mobileRules, '#menu', [
-    mobileBackground !== undefined ? `--menu-background: ${getColorValue(mobileBackground) || 'var(--bg_1, white)'};` : '',
+    mobileBackground !== undefined
+      ? `--menu-background: ${mobileBackground === 'transparent' ? 'color-mix(in srgb, var(--bg_1, white) 72%, transparent)' : getColorValue(mobileBackground) || 'var(--bg_1, white)'};`
+      : '',
+    mobileBackground !== undefined ? `--menu-backdrop-filter: ${mobileBackground === 'transparent' ? 'blur(16px) saturate(150%)' : 'none'};` : '',
     mobileText !== undefined ? `--menu-text: ${getColorValue(mobileText) || 'var(--text_1, inherit)'};` : '',
   ])
-  const layout = menu?.mobileStyle?.layout
-  const hasLayout = layout === 'horizontal' || layout === 'vertical'
-  if (hasLayout) {
-    addRule(mobileRules, '#menu .menu-list', [
-      `align-items: ${layout === 'vertical' ? 'flex-start' : 'center'};`,
-      `flex-direction: ${layout === 'vertical' ? 'column' : 'row'};`,
-      `gap: ${layout === 'vertical' ? '11.2px' : '20px'};`,
-    ])
-  }
-  const compactGap = hasLayout ? '\n@media (max-width: 40rem) { #menu .menu-list { gap: 12px 16px; } }' : ''
-  return [serializeRules(rules), mobileMedia(serializeRules(mobileRules) + compactGap)].filter(Boolean).join('\n')
+  return [serializeRules(rules), mobileMedia(serializeRules(mobileRules))].filter(Boolean).join('\n')
 }
 
 export function cssHelpers(colors: ColorType[]): string {

@@ -39,7 +39,7 @@ let styleMode = $state<StyleMode>('normal')
 const normalStyle = $derived.by((): StyleValues => {
   const element = $selectedElement
   if (element?.type === 'menu') {
-    return { ...$currentProject?.menu.style }
+    return { ...$currentProject?.menu.style, menuType: $currentProject?.menu.type ?? 'menu1' }
   }
   if (element?.type === 'footer') {
     return { footerType: $currentProject?.footer.type ?? 'footer1' }
@@ -137,10 +137,12 @@ function setStyleField(key: string, value: StyleValue | undefined) {
     return
   }
   if (element.type === 'menu') {
+    if (key === 'menuType' && (value === 'menu1' || value === 'menu2')) {
+      saveMenuToProject(project.id, { ...project.menu, type: value })
+      return
+    }
     const style = { ...project.menu.style }
-    if (key === 'layout' && (value === 'horizontal' || value === 'vertical')) {
-      style.layout = value
-    } else if (key === 'backgroundColor' || key === 'textColor') {
+    if (key === 'backgroundColor' || key === 'textColor') {
       style[key] = typeof value === 'string' ? value : undefined
     }
     saveMenuToProject(project.id, { ...project.menu, style })

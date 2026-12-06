@@ -1,0 +1,44 @@
+---
+import type { MenuElement, PageType } from '../../types/types.ts'
+import { getLinkAttrs, getMenuChildPages, sanitizeHref } from '../shared/helpers.ts'
+
+interface Props {
+  items: MenuElement[]
+  pages: PageType[]
+  path?: string
+  title?: string
+  currentPageId?: string | null
+}
+
+const { items, pages, path = 'root', title = 'Menu', currentPageId } = Astro.props
+const MobileMenuItems = Astro.self
+---
+
+<div class="menu-mobile-panel" data-menu-panel={path} data-menu-title={title} hidden={path !== 'root'}>
+  <ul class="menu-mobile-list">
+    {items.map((item, index) => {
+      if (item.type === 'link') {
+        const { href, target, rel } = getLinkAttrs(item.link)
+        return <li><a href={href} target={target} rel={rel} data-menu-page-id={item.link?.mode === 'page' ? item.link.pageId : undefined} aria-current={item.link?.mode === 'page' && item.link.pageId && item.link.pageId === currentPageId ? 'page' : undefined}>{item.title}</a></li>
+      }
+      return <li><button type="button" data-menu-open={`${path}-${index}`}>{item.title}</button></li>
+    })}
+  </ul>
+</div>
+{items.map((item, index) => {
+  const childPath = `${path}-${index}`
+  if (item.type === 'dropdown') {
+    return <MobileMenuItems items={item.children ?? []} pages={pages} path={childPath} title={item.title} currentPageId={currentPageId} />
+  }
+  if (item.type === 'auto') {
+    return (
+      <div class="menu-mobile-panel" data-menu-panel={childPath} data-menu-title={item.title} hidden>
+        <ul class="menu-mobile-list">
+          {getMenuChildPages(item, pages).map((page) => (
+            <li><a href={sanitizeHref(`#page-${page.id}`)} data-menu-page-id={page.id} aria-current={page.id === currentPageId ? 'page' : undefined}>{page.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+})}

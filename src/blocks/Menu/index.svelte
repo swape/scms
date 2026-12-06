@@ -9,6 +9,7 @@ import type { BlockEditorProps, LinkSettings, MenuElement, PageType, ProjectType
 import { getStyleEditor } from '../../utils/editor-style.ts'
 import { createMenuElement, saveMenuToProject } from '../../utils/menu.ts'
 import ColorSelect from '../shared/ColorSelect.svelte'
+import FileSelector from '../../components/FileSelector/index.svelte'
 
 const { activeTab = 'content' }: BlockEditorProps = $props()
 const style = getStyleEditor()
@@ -164,16 +165,29 @@ function pageName(pageId: string, pages: PageType[]): string {
   <div hidden={activeTab !== 'style'}>
     <PanelSection title="Appearance" id="menu-style-title" class="menu-section">
       <div class="menu-style-fields">
-        <Select
-          label="Layout"
-          wrapperClass="menu-field"
-          class="menu-select"
-          value={style.read('layout') ?? 'horizontal'}
-          onchange={(event) => style.set('layout', event.currentTarget.value)}>
-          <option value="horizontal">Horizontal</option>
-          <option value="vertical">Vertical</option>
-        </Select>
-        <ColorSelect title="Background color" id="menu-background-color" styleName="backgroundColor" isBgColors={true} />
+        {#if style.mode === 'normal'}
+          <Select
+            label="Menu style"
+            wrapperClass="menu-field"
+            class="menu-select"
+            value={style.read('menuType') ?? 'menu1'}
+            onchange={(event) => style.set('menuType', event.currentTarget.value)}>
+            <option value="menu1">Centered</option>
+            <option value="menu2">Minimal</option>
+          </Select>
+        {/if}
+        {#if style.mode === 'mobile'}
+          <Select
+            label="Hamburger position"
+            wrapperClass="menu-field"
+            class="menu-select"
+            value={style.read('hamburgerPosition') ?? 'left'}
+            onchange={(event) => style.set('hamburgerPosition', event.currentTarget.value)}>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+          </Select>
+        {/if}
+        <ColorSelect title="Background color" id="menu-background-color" styleName="backgroundColor" isBgColors={true} allowTransparent />
         <ColorSelect title="Text color" id="menu-text-color" styleName="textColor" isBgColors={false} />
       </div>
     </PanelSection>
@@ -256,6 +270,19 @@ function pageName(pageId: string, pages: PageType[]): string {
                 oninput={(event) => updateItem(row.path, (element) => ({ ...element, title: event.currentTarget.value }))} />
 
               {#if row.element.type === 'link'}
+                {#if row.path.length === 1 && row.path[0] === 0}
+                  <div class="menu-logo-field">
+                    <span>First item logo</span>
+                    <FileSelector selected={(file: { url: string }) => updateItem(row.path, (element) => ({ ...element, logoSrc: file.url }))} />
+                    <Input
+                      label="Logo image URL"
+                      wrapperClass="menu-field"
+                      type="url"
+                      hint="Leave empty to show the label instead. The label is also used as the logo's accessible name."
+                      value={row.element.logoSrc ?? ''}
+                      oninput={(event) => updateItem(row.path, (element) => ({ ...element, logoSrc: event.currentTarget.value.trim() }))} />
+                  </div>
+                {/if}
                 <Select
                   label="Destination"
                   wrapperClass="menu-field"
@@ -377,6 +404,17 @@ function pageName(pageId: string, pages: PageType[]): string {
 .menu-item-fields :global(.menu-title-field),
 .menu-item-fields :global(.menu-destination-field) {
   grid-column: 1 / -1;
+}
+
+.menu-logo-field {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+}
+
+.menu-logo-field > span {
+  color: var(--ui-muted, #b3b3b3);
+  font-size: 0.75rem;
 }
 
 .menu-add-actions,

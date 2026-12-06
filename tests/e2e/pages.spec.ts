@@ -180,8 +180,9 @@ test('preview GET renders every content block and project chrome', async ({ page
   await expect(page.getByRole('navigation', { name: 'Project menu' }).getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '#page-home')
   await page.getByText('Explore', { exact: true }).click()
   // Preview clicks select the global menu rather than following/toggling its items.
-  await expect(page.locator('details a')).toHaveText('Docs')
+  await expect(page.getByRole('link', { name: 'Docs', exact: true })).toBeVisible()
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('selectedElement') ?? 'null').data.type)).toBe('menu')
+  await page.getByText('Children', { exact: true }).click()
   await expect(page.getByRole('link', { name: 'Child page', exact: true })).toHaveAttribute('href', '#page-child')
   const footer = page.getByRole('contentinfo', { name: 'Project footer' })
   await expect(footer).toContainText('Test copyright')

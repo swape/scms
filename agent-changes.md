@@ -1,3 +1,23 @@
+## 2026-12-06
+
+- Files: `src/blocks/Menu/Menu.astro`, `src/styles/preview.css`, `tests/e2e/global-blocks.spec.ts`
+- Removed dropdown borders and rounded corners, and aligned each dropdown with its menu title.
+
+- Files: `src/styles/preview.css`, `tests/e2e/global-blocks.spec.ts`, `README.md`
+- Made desktop dropdown backgrounds opaque while preserving the menu's glass effect.
+
+- Files: `src/blocks/shared/ColorSelect.svelte`, `src/blocks/Menu/index.svelte`, `src/pages/preview/cssHelpers.ts`, `src/styles/preview.css`, `tests/e2e/global-blocks.spec.ts`, `README.md`
+- Added a transparent glass background option for normal and mobile menu styles.
+
+- Files: `src/blocks/Menu/*`, `src/components/editor/Settings.svelte`, `src/pages/preview/cssHelpers.ts`, `src/styles/preview.css`, `tests/e2e/global-blocks.spec.ts`, `README.md`
+- Removed the menu layout option and submenu arrows; underlined open and current menu items while retaining legacy project data.
+
+- Files: `src/blocks/Menu/{Menu.astro,MenuItems.astro,MobileMenuItems.astro,index.svelte}`, `src/blocks/shared/helpers.ts`, `src/styles/preview.css`, `src/utils/project-json.ts`, `tests/e2e/{global-blocks,pages,responsive}.spec.ts`, `README.md`
+- Aligned desktop submenus below the menu and added a keyboard-accessible mobile modal with nested back navigation and a configurable hamburger position.
+
+- Files: `src/blocks/Menu/*`, `src/styles/preview.css`, `src/components/editor/Settings.svelte`, `src/types/types.ts`, `src/utils/project-json.ts`, `tests/e2e/global-blocks.spec.ts`, `README.md`
+- Added two palette-based menu styles and an optional first-link logo, with proportional size limits and JSON persistence. Moved menu CSS into the preview stylesheet.
+
 ## 2026-11-29
 
 - Files: `src/blocks/PageList/*`, `src/components/editor/elements-list.ts`, `src/pages/preview/{index.astro,ElementSelector.astro}`, `src/types/types.ts`, `src/utils/project-json.ts`, `tests/e2e/blocks.spec.ts`, `README.md`

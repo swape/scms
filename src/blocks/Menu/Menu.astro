@@ -1,8 +1,9 @@
 ---
-import './menuStyles.css'
 import { getMenuCss } from '../../pages/preview/cssHelpers.ts'
 import type { MenuElement, PageType, ProjectType } from '../../types/types.ts'
+import { getLinkAttrs } from '../shared/helpers.ts'
 import MenuItems from './MenuItems.astro'
+import MobileMenuItems from './MobileMenuItems.astro'
 
 interface Props {
   menu?: ProjectType['menu']
@@ -12,11 +13,148 @@ interface Props {
 const { menu, pages } = Astro.props
 const menuCss = getMenuCss(menu)
 const menuItems: MenuElement[] = menu?.elements ?? []
+const firstItem = menuItems[0]
+const logoLink = firstItem?.type === 'link' && firstItem.logoSrc ? getLinkAttrs(firstItem.link) : null
+const hamburgerPosition = menu?.mobileStyle?.hamburgerPosition === 'right' ? 'right' : 'left'
+const currentPageId = Astro.url.searchParams.get('page')
 ---
 
 {menuCss && <style is:global set:html={menuCss} />}
-<header id="menu" data-items="menu" class:list={['menu-inner', { 'menu-sticky': menu?.style?.sticky }]}>
+<header id="menu" data-items="menu" class:list={['menu-inner', menu?.type === 'menu2' ? 'menu-style-minimal' : 'menu-style-centered', { 'menu-sticky': menu?.style?.sticky }]} data-hamburger-position={hamburgerPosition}>
   <nav aria-label="Project menu">
-    <MenuItems items={menuItems} pages={pages} layout={menu?.style?.layout} />
+    <MenuItems items={menuItems} pages={pages} currentPageId={currentPageId} topLevel />
   </nav>
+  <div class="menu-mobile-bar">
+    <button class="menu-hamburger" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu-mobile-dialog">
+      <span></span><span></span><span></span>
+    </button>
+    {logoLink && firstItem && <a class="menu-mobile-logo" href={logoLink.href} target={logoLink.target} rel={logoLink.rel} data-menu-page-id={firstItem.link?.mode === 'page' ? firstItem.link.pageId : undefined} aria-current={firstItem.link?.mode === 'page' && firstItem.link.pageId && firstItem.link.pageId === currentPageId ? 'page' : undefined}><img class="menu-logo" src={firstItem.logoSrc} alt={firstItem.title} /></a>}
+  </div>
+  <dialog id="menu-mobile-dialog" class="menu-mobile-dialog" aria-label="Mobile menu">
+    <div class="menu-mobile-heading">
+      <button type="button" class="menu-mobile-back" data-menu-back hidden aria-label="Back to previous menu">Back</button>
+      <strong data-menu-heading>Menu</strong>
+      <button type="button" class="menu-mobile-close" data-menu-close aria-label="Close menu">×</button>
+    </div>
+    <nav aria-label="Mobile navigation">
+      <MobileMenuItems items={menuItems} pages={pages} currentPageId={currentPageId} />
+    </nav>
+  </dialog>
 </header>
+
+<script>
+  function initializeMenu() {
+    const header = document.querySelector<HTMLElement>('#menu')
+    const dialog = header?.querySelector<HTMLDialogElement>('.menu-mobile-dialog')
+    const opener = header?.querySelector<HTMLButtonElement>('.menu-hamburger')
+    const back = dialog?.querySelector<HTMLButtonElement>('[data-menu-back]')
+    const heading = dialog?.querySelector<HTMLElement>('[data-menu-heading]')
+    if (!header || !dialog || !opener || !back || !heading || header.dataset.menuInitialized) {
+      return
+    }
+    header.dataset.menuInitialized = 'true'
+    const panels = Array.from(dialog.querySelectorAll<HTMLElement>('[data-menu-panel]'))
+    const stack: { panel: HTMLElement; trigger: HTMLButtonElement | null }[] = []
+    const root = panels.find((panel) => panel.dataset.menuPanel === 'root')
+    if (!root) {
+      return
+    }
+    const buttons = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-menu-open]'))
+    const pageLinks = header.querySelectorAll<HTMLAnchorElement>('[data-menu-page-id]')
+    const desktopDetails = Array.from(header.querySelectorAll<HTMLDetailsElement>(':scope > nav > .menu-list > li > details'))
+
+    function updateSubmenuWidths() {
+      for (const details of desktopDetails) {
+        const summary = details.querySelector<HTMLElement>(':scope > summary')
+        if (summary) {
+          details.parentElement?.style.setProperty('--menu-submenu-available', `${Math.max(0, document.documentElement.clientWidth - summary.getBoundingClientRect().left)}px`)
+        }
+      }
+    }
+
+    for (const details of desktopDetails) {
+      details.addEventListener('toggle', updateSubmenuWidths)
+    }
+
+    function updateActiveLinks() {
+      const currentHash = window.location.hash
+      const pageId = new URL(window.location.href).searchParams.get('page')
+      for (const button of buttons) {
+        delete button.dataset.menuActive
+      }
+      for (const link of pageLinks) {
+        const id = link.dataset.menuPageId
+        const active = Boolean(id) && (currentHash.startsWith('#page-') ? new URL(`#page-${id}`, window.location.href).hash === currentHash : id === pageId)
+        if (active) {
+          link.setAttribute('aria-current', 'page')
+          let path = link.closest<HTMLElement>('[data-menu-panel]')?.dataset.menuPanel
+          while (path && path !== 'root') {
+            const button = buttons.find((candidate) => candidate.dataset.menuOpen === path)
+            if (button) {
+              button.dataset.menuActive = 'true'
+            }
+            path = path.slice(0, path.lastIndexOf('-'))
+          }
+        } else {
+          link.removeAttribute('aria-current')
+        }
+      }
+    }
+
+    function showPanel(panel: HTMLElement) {
+      for (const candidate of panels) {
+        candidate.hidden = candidate !== panel
+      }
+      heading!.textContent = panel.dataset.menuTitle ?? 'Menu'
+      back!.hidden = stack.length <= 1
+    }
+
+    opener.addEventListener('click', () => {
+      stack.splice(0, stack.length, { panel: root, trigger: null })
+      showPanel(root)
+      dialog.showModal()
+      dialog.querySelector<HTMLButtonElement>('[data-menu-close]')?.focus()
+    })
+    dialog.addEventListener('click', (event) => {
+      const target = event.target
+      if (!(target instanceof Element)) {
+        return
+      }
+      const open = target.closest<HTMLButtonElement>('[data-menu-open]')
+      if (open) {
+        const panel = panels.find((candidate) => candidate.dataset.menuPanel === open.dataset.menuOpen)
+        if (panel) {
+          stack.push({ panel, trigger: open })
+          showPanel(panel)
+          back.focus()
+        }
+      } else if (target.closest('[data-menu-back]') && stack.length > 1) {
+        const previous = stack.pop()
+        showPanel(stack[stack.length - 1].panel)
+        previous?.trigger?.focus()
+      } else if (target.closest('[data-menu-close]')) {
+        dialog.close()
+      } else if (target.closest('a')) {
+        dialog.close()
+      }
+    })
+    const desktop = window.matchMedia('(min-width: 769px)')
+    const closeOnDesktop = () => {
+      if (desktop.matches && dialog.open) {
+        dialog.close()
+      }
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    window.addEventListener('resize', updateSubmenuWidths)
+    updateSubmenuWidths()
+    updateActiveLinks()
+    window.addEventListener('hashchange', updateActiveLinks)
+    document.addEventListener('astro:before-swap', () => {
+      desktop.removeEventListener('change', closeOnDesktop)
+      window.removeEventListener('resize', updateSubmenuWidths)
+      window.removeEventListener('hashchange', updateActiveLinks)
+    }, { once: true })
+  }
+
+  document.addEventListener('astro:page-load', initializeMenu)
+</script>

@@ -17,7 +17,7 @@ A visual, component-based page builder CMS for building responsive websites — 
 - **Visual Editor** — Add, edit, delete, and drag to reorder content blocks, with a live iframe preview.
 - **Content Blocks** — Hero, Card Grid, Page List, Call to Action, Video, Text, Header, Image, Link, Split Block, and FAQ, plus separate page-level settings.
 - **Project Management** — Create and edit projects with nested pages, project settings, and project color palettes.
-- **Customizable Menus** — Project-global navigation with links, manual dropdowns, and automatically generated sub-page items; edit and reorder items from the preview. Menu settings use labeled Material Symbols arrow and delete buttons for moving and removing items.
+- **Customizable Menus** — Project-global navigation with links, manual dropdowns, and automatically generated sub-page items; edit and reorder items from the preview. Choose the Centered or Minimal style and project palette colors, or a transparent glass background. Desktop submenus open below the menu with a solid background; at 768px and below, a modal hamburger menu supports nested navigation and a back button. Active links and open submenus are underlined. Set the hamburger position under Style → Mobile overrides (left by default). The first top-level link can use a selected image or custom URL as a logo; its label remains the accessible name and its proportions are preserved.
 - **Customizable Footers** — Project-global link, social, text, and custom HTML elements; add, edit, remove, and reorder them from the preview. Footer settings match the menu's item cards and accessible Material Symbols arrow and delete controls.
 - **Color Theming** — Project palettes grouped into Background and Text colors, with editable labels, paired light/dark values, and support for adding more pairs; per-page color overrides are supported.
 - **Page Settings** — Edit page titles, numeric order, and palette-based background and text colors.
@@ -57,7 +57,7 @@ src/
 │   │   ├── index.svelte   # Project-global menu settings editor
 │   │   ├── Menu.astro
 │   │   ├── MenuItems.astro
-│   │   └── menuStyles.css
+│   │   └── MobileMenuItems.astro
 │   ├── SplitBlock/
 │   │   ├── index.svelte
 │   │   ├── Preview.astro

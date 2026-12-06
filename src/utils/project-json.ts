@@ -90,6 +90,8 @@ function validateMobileStyle(value: unknown, path: string): void {
       boolean(entry, field)
     } else if (key === 'layout') {
       enumeration(entry, field, menuLayouts)
+    } else if (key === 'hamburgerPosition') {
+      enumeration(entry, field, ['left', 'right'])
     } else if (key === 'footerType') {
       enumeration(entry, field, ['footer1'])
     } else if (typeof entry !== 'string') {
@@ -282,9 +284,7 @@ function validatePages(value: unknown): void {
 
 function validateMenu(value: unknown): void {
   const menu = object(value, 'project.menu')
-  if (menu.type !== 'menu1') {
-    invalid('project.menu.type', 'must be menu1')
-  }
+  enumeration(menu.type, 'project.menu.type', ['menu1', 'menu2'])
   if (menu.mobileStyle !== undefined) {
     validateMobileStyle(menu.mobileStyle, 'project.menu.mobileStyle')
   }
@@ -325,6 +325,9 @@ function validateMenu(value: unknown): void {
       }
       enumeration(item.type, `${path}.type`, menuTypes)
       string(item.title, `${path}.title`)
+      if (item.logoSrc !== undefined) {
+        string(item.logoSrc, `${path}.logoSrc`)
+      }
       if (item.link !== undefined) {
         validateLink(item.link, `${path}.link`)
       }

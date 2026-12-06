@@ -205,7 +205,7 @@ export interface ProjectType {
     style: string
   }
   menu: {
-    type: 'menu1' // this is the first menu style, we can add more menu styles later
+    type: 'menu1' | 'menu2'
     elements: MenuElement[]
     style?: {
       layout?: 'horizontal' | 'vertical'
@@ -229,6 +229,7 @@ export interface MenuElement {
   id?: string
   type: 'link' | 'dropdown' | 'auto' // auto lists all sub-pages in selected parent page
   title: string
+  logoSrc?: string
   link?: LinkSettings
   children?: MenuElement[]
   autoParentPageId?: string // if type is auto, this is the parent page id to list sub-pages

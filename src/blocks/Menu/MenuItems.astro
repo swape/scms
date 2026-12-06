@@ -1,26 +1,27 @@
 ---
 import type { MenuElement, PageType } from '../../types/types.ts'
-import { getLinkAttrs, sanitizeHref } from '../shared/helpers.ts'
+import { getLinkAttrs, getMenuChildPages, sanitizeHref } from '../shared/helpers.ts'
 
 interface Props {
   items: MenuElement[]
   pages: PageType[]
-  layout?: 'horizontal' | 'vertical'
+  topLevel?: boolean
+  currentPageId?: string | null
 }
 
-const { items, pages, layout } = Astro.props
+const { items, pages, topLevel = false, currentPageId } = Astro.props
 // Dropdowns render nested lists by recursing into this component without importing it.
 const MenuItems = Astro.self
 ---
 
-<ul class:list={['menu-list', layout === 'vertical' && 'menu-vertical']}>
-  {items.map((item) => {
+<ul class="menu-list">
+  {items.map((item, index) => {
     if (item.type === 'link') {
       const { href, target, rel } = getLinkAttrs(item.link)
       return (
         <li>
-          <a href={href} target={target} rel={rel}>
-            {item.title}
+          <a href={href} target={target} rel={rel} data-menu-page-id={item.link?.mode === 'page' ? item.link.pageId : undefined} aria-current={item.link?.mode === 'page' && item.link.pageId && item.link.pageId === currentPageId ? 'page' : undefined}>
+            {topLevel && index === 0 && item.logoSrc ? <img class="menu-logo" src={item.logoSrc} alt={item.title} /> : item.title}
           </a>
         </li>
       )
@@ -31,25 +32,26 @@ const MenuItems = Astro.self
         <li>
           <details>
             <summary>{item.title}</summary>
-            <MenuItems items={item.children ?? []} pages={pages} layout={layout} />
+            <MenuItems items={item.children ?? []} pages={pages} currentPageId={currentPageId} />
           </details>
         </li>
       )
     }
 
     if (item.type === 'auto') {
-      const childPages = pages.filter((page) => page.parentId === item.autoParentPageId).sort((first, second) => first.order - second.order)
-      const visiblePages = item.autoMaxItems && item.autoMaxItems > 0 ? childPages.slice(0, item.autoMaxItems) : childPages
+      const visiblePages = getMenuChildPages(item, pages)
       return (
         <li class="menu-auto">
-          <span>{item.title}</span>
-          <ul>
-            {visiblePages.map((page) => (
-              <li>
-                <a href={sanitizeHref(`#page-${page.id}`)}>{page.title}</a>
-              </li>
-            ))}
-          </ul>
+          <details>
+            <summary>{item.title}</summary>
+            <ul>
+              {visiblePages.map((page) => (
+                <li>
+                  <a href={sanitizeHref(`#page-${page.id}`)} data-menu-page-id={page.id} aria-current={page.id === currentPageId ? 'page' : undefined}>{page.title}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
         </li>
       )
     }

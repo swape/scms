@@ -1,5 +1,10 @@
 import type { Writable } from 'svelte/store'
-import type { BlockEditorProps, ContentType, GlobalSettingsElement, LinkSettings, PageType } from '../../types/types.ts'
+import type { BlockEditorProps, ContentType, GlobalSettingsElement, LinkSettings, MenuElement, PageType } from '../../types/types.ts'
+
+export function getMenuChildPages(item: MenuElement, pages: PageType[]): PageType[] {
+  const children = pages.filter((page) => page.parentId === item.autoParentPageId).sort((first, second) => first.order - second.order)
+  return item.autoMaxItems && item.autoMaxItems > 0 ? children.slice(0, item.autoMaxItems) : children
+}
 
 export function updateBlockField(key: string, value: unknown, update: BlockEditorProps['update'], debounce: BlockEditorProps['updatePageContentWithDebounce']) {
   update(key, value)
